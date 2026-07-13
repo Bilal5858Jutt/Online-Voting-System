@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Dashboard - Voting System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .navbar {
+            background-color: #27ae60;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .navbar-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .navbar a:hover {
+            background-color: #229954;
+        }
+
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .welcome-section h2 {
+            margin-top: 0;
+            color: #27ae60;
+            margin-bottom: 10px;
+        }
+
+        .welcome-section p {
+            color: #7f8c8d;
+            margin: 0;
+        }
+
+        .elections-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .elections-section h3 {
+            color: #27ae60;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .election-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .election-item {
+            border: 1px solid #ecf0f1;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            transition: box-shadow 0.3s;
+        }
+
+        .election-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .election-item h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+
+        .election-details {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .election-details span {
+            margin-right: 20px;
+        }
+
+        .vote-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #27ae60;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .vote-btn:hover {
+            background-color: #229954;
+        }
+
+        .no-elections {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .no-elections p {
+            margin: 10px 0;
+        }
+
+        .user-info {
+            font-size: 14px;
+            color: #bdc3c7;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #27ae60;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .voting-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-top: 30px;
+            display: none;
+        }
+
+        .voting-section.active {
+            display: block;
+        }
+
+        .voting-section h3 {
+            color: #27ae60;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .message {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .message.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .election-info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #27ae60;
+            display: none;
+        }
+
+        .election-info-box.show {
+            display: block;
+        }
+
+        .election-info-box p {
+            margin: 8px 0;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .candidates-list {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .candidate-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 5px;
+            border-left: 4px solid #27ae60;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .candidate-item:hover {
+            box-shadow: 0 2px 8px rgba(39, 174, 96, 0.2);
+            transform: translateX(5px);
+        }
+
+        .candidate-item input[type="radio"] {
+            margin-right: 15px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .candidate-info {
+            flex: 1;
+        }
+
+        .candidate-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .candidate-party {
+            color: #7f8c8d;
+            font-size: 13px;
+            margin-top: 3px;
+        }
+
+        .no-candidates {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .voting-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-vote {
+            flex: 1;
+            padding: 12px 20px;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-vote:hover:not(:disabled) {
+            background-color: #229954;
+        }
+
+        .btn-vote:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-clear {
+            flex: 1;
+            padding: 12px 20px;
+            background-color: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-clear:hover {
+            background-color: #7f8c8d;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <h1>Voter Dashboard</h1>
+        <div class="navbar-right">
+            <div class="user-info">
+                Welcome, <span id="userName">Voter</span>
+            </div>
+            <a href="results.html" style="text-decoration: none;">Results</a>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h2>Welcome to the Voting System!</h2>
+            <p>Below are the active elections you can participate in. Select an election to cast your vote.</p>
+        </div>
+
+        <!-- Elections Section -->
+        <div class="elections-section">
+            <h3> Active Elections</h3>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="loading">
+                <div class="loading-spinner"></div>
+                <p>Loading elections...</p>
+            </div>
+
+            <!-- Elections List -->
+            <ul class="election-list" id="electionsList" style="display: none;">
+            </ul>
+
+            <!-- No Elections Message -->
+            <div id="noElections" class="no-elections" style="display: none;">
+                <p> No active elections at the moment.</p>
+                <p>Please check back later!</p>
+            </div>
+        </div>
+
+        <!-- Voting Section -->
+        <div class="voting-section" id="votingSection">
+            <h3> Cast Your Vote</h3>
+
+            <!-- Message -->
+            <div id="voteMessage" class="message"></div>
+
+            <!-- Election Info -->
+            <div id="electionInfoBox" class="election-info-box">
+                <p id="electionDesc"></p>
+                <p id="electionDates"></p>
+            </div>
+
+            <!-- Candidates Section -->
+            <div>
+                <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #333;">
+                    Select a Candidate:
+                </label>
+                <div id="candidatesList" class="candidates-list">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>Loading candidates...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="voting-buttons">
+                <button type="button" class="btn-vote" id="submitVoteBtn" disabled>
+                    Submit Vote
+                </button>
+                <button type="button" class="btn-clear" id="clearVoteBtn">
+                    Clear Selection
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '../api/';
+        let currentElectionId = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            checkSession();
+            loadElections();
+
+            // Add event listeners
+            document.getElementById('submitVoteBtn').addEventListener('click', submitVote);
+            document.getElementById('clearVoteBtn').addEventListener('click', clearVoteSelection);
+        });
+
+        /**
+         * Check session and verify user is voter (not admin)
+         */
+        function checkSession() {
+            fetch(API_BASE + 'check_session.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.logged_in) {
+                        // Not logged in - redirect to login
+                        window.location.href = 'index.html';
+                        return;
+                    }
+
+                    // Check if user is admin
+                    if (data.role === 'admin') {
+                        // Admin user - redirect to admin dashboard
+                        window.location.href = 'admin_dashboard.html';
+                        return;
+                    }
+
+                    // Display user name
+                    document.getElementById('userName').textContent = data.user_name || 'Voter';
+                })
+                .catch(error => {
+                    console.error('Session check error:', error);
+                    window.location.href = 'index.html';
+                });
+        }
+
+        /**
+         * Load active elections
+         */
+        function loadElections() {
+            fetch(API_BASE + 'get_active_elections.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.data && data.data.length > 0) {
+                        renderElections(data.data);
+                    } else {
+                        showNoElections();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading elections:', error);
+                    showNoElections();
+                });
+        }
+
+        /**
+         * Render elections list
+         */
+        function renderElections(elections) {
+            const electionsList = document.getElementById('electionsList');
+            const loadingState = document.getElementById('loadingState');
+            const noElections = document.getElementById('noElections');
+
+            loadingState.style.display = 'none';
+            noElections.style.display = 'none';
+            electionsList.innerHTML = '';
+
+            elections.forEach(election => {
+                const startDate = new Date(election.start_date).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                const endDate = new Date(election.end_date).toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+
+                const li = document.createElement('li');
+                li.className = 'election-item';
+                li.style.cursor = 'pointer';
+                li.innerHTML = `
+                    <h4>${escapeHtml(election.title)}</h4>
+                    <div class="election-details">
+                        <span> Starts: ${startDate}</span>
+                        <span> Ends: ${endDate}</span>
+                    </div>
+                    <button class="vote-btn" onclick="selectElectionForVoting(${election.id}, '${escapeHtml(election.title)}', '${escapeHtml(election.title)}', '${election.start_date}', '${election.end_date}')">
+                        Vote Now →
+                    </button>
+                `;
+                electionsList.appendChild(li);
+            });
+
+            electionsList.style.display = 'block';
+        }
+
+        /**
+         * Select election for voting
+         */
+        function selectElectionForVoting(electionId, electionName, description, startDate, endDate) {
+            currentElectionId = electionId;
+
+            // Show voting section
+            document.getElementById('votingSection').classList.add('active');
+
+            // Show election info
+            document.getElementById('electionInfoBox').classList.add('show');
+            document.getElementById('electionDesc').textContent = ` ${description}`;
+            const start = new Date(startDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            const end = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            document.getElementById('electionDates').textContent = ` From ${start} to ${end}`;
+
+            // Load candidates
+            loadCandidatesForElection(electionId);
+
+            // Check vote status
+            checkVoteStatusForElection(electionId);
+
+            // Scroll to voting section
+            document.getElementById('votingSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        /**
+         * Load candidates for selected election
+         */
+        function loadCandidatesForElection(electionId) {
+            const formData = new FormData();
+            formData.append('election_id', electionId);
+
+            fetch(API_BASE + 'get_candidates_by_election.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.data && data.data.length > 0) {
+                        renderCandidates(data.data);
+                    } else {
+                        showNoCandidates();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading candidates:', error);
+                    showNoCandidates();
+                });
+        }
+
+        /**
+         * Render candidates
+         */
+        function renderCandidates(candidates) {
+            const candidatesList = document.getElementById('candidatesList');
+            candidatesList.innerHTML = '';
+
+            candidates.forEach(candidate => {
+                const div = document.createElement('div');
+                div.className = 'candidate-item';
+                div.innerHTML = `
+                    <input type="radio" name="candidate" id="candidate_${candidate.id}" 
+                           value="${candidate.id}" onchange="enableSubmitButton()">
+                    <label for="candidate_${candidate.id}" style="flex: 1; cursor: pointer; margin: 0;">
+                        <div class="candidate-info">
+                            <div class="candidate-name">${escapeHtml(candidate.name)}</div>
+                            <div class="candidate-party">Party: ${escapeHtml(candidate.party)}</div>
+                        </div>
+                    </label>
+                `;
+
+                div.addEventListener('click', function (e) {
+                    if (e.target.tagName !== 'INPUT') {
+                        const radio = this.querySelector('input[type="radio"]');
+                        radio.checked = true;
+                        radio.dispatchEvent(new Event('change'));
+                    }
+                });
+
+                candidatesList.appendChild(div);
+            });
+        }
+
+        /**
+         * Show no candidates message
+         */
+        function showNoCandidates() {
+            const candidatesList = document.getElementById('candidatesList');
+            candidatesList.innerHTML = '<div class="no-candidates">No candidates available for this election</div>';
+        }
+
+        /**
+         * Check if user already voted
+         */
+        function checkVoteStatusForElection(electionId) {
+            const formData = new FormData();
+            formData.append('election_id', electionId);
+
+            fetch(API_BASE + 'check_vote_status.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.has_voted) {
+                        showVoteMessage(' You have already voted in this election', 'warning');
+                        disableVoting();
+                    } else {
+                        hideVoteMessage();
+                        enableVoting();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking vote status:', error);
+                });
+        }
+
+        /**
+         * Enable submit button
+         */
+        function enableSubmitButton() {
+            const checked = document.querySelector('input[name="candidate"]:checked');
+            document.getElementById('submitVoteBtn').disabled = !checked;
+        }
+
+        /**
+         * Submit vote
+         */
+        function submitVote() {
+            const selectedCandidate = document.querySelector('input[name="candidate"]:checked');
+
+            if (!selectedCandidate || !currentElectionId) {
+                showVoteMessage('Please select a candidate', 'error');
+                return;
+            }
+
+            // Disable button to prevent double submission
+            const submitBtn = document.getElementById('submitVoteBtn');
+            submitBtn.disabled = true;
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Submitting...';
+
+            const formData = new FormData();
+            formData.append('election_id', currentElectionId);
+            formData.append('candidate_id', selectedCandidate.value);
+
+            fetch(API_BASE + 'submit_vote.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showVoteMessage('✓ ' + data.message, 'success');
+                        disableVoting();
+                        document.querySelectorAll('input[name="candidate"]').forEach(el => el.checked = false);
+
+                        // Reload elections after delay
+                        setTimeout(() => {
+                            loadElections();
+                            document.getElementById('votingSection').classList.remove('active');
+                        }, 2000);
+                    } else {
+                        showVoteMessage(data.message || 'Failed to submit vote', 'error');
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = originalText;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error submitting vote:', error);
+                    showVoteMessage('Error submitting vote. Please try again.', 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                });
+        }
+
+        /**
+         * Clear vote selection
+         */
+        function clearVoteSelection() {
+            document.querySelectorAll('input[name="candidate"]').forEach(el => el.checked = false);
+            document.getElementById('submitVoteBtn').disabled = true;
+            hideVoteMessage();
+        }
+
+        /**
+         * Disable voting interface
+         */
+        function disableVoting() {
+            const candidatesList = document.getElementById('candidatesList');
+            candidatesList.style.opacity = '0.6';
+            candidatesList.style.pointerEvents = 'none';
+            document.getElementById('submitVoteBtn').disabled = true;
+            document.getElementById('clearVoteBtn').disabled = true;
+        }
+
+        /**
+         * Enable voting interface
+         */
+        function enableVoting() {
+            const candidatesList = document.getElementById('candidatesList');
+            candidatesList.style.opacity = '1';
+            candidatesList.style.pointerEvents = 'auto';
+            document.getElementById('clearVoteBtn').disabled = false;
+        }
+
+        /**
+         * Show vote message
+         */
+        function showVoteMessage(text, type) {
+            const messageDiv = document.getElementById('voteMessage');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type} show`;
+        }
+
+        /**
+         * Hide vote message
+         */
+        function hideVoteMessage() {
+            const messageDiv = document.getElementById('voteMessage');
+            messageDiv.className = 'message';
+            messageDiv.textContent = '';
+        }
+
+        /**
+         * Show no elections message
+         */
+        function showNoElections() {
+            const loadingState = document.getElementById('loadingState');
+            const noElections = document.getElementById('noElections');
+            const electionsList = document.getElementById('electionsList');
+
+            loadingState.style.display = 'none';
+            electionsList.style.display = 'none';
+            noElections.style.display = 'block';
+        }
+
+        /**
+         * Logout function
+         */
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                fetch(API_BASE + 'logout.php', { method: 'POST' })
+                    .then(() => {
+                        window.location.href = 'index.html';
+                    })
+                    .catch(error => {
+                        console.error('Logout error:', error);
+                        window.location.href = 'index.html';
+                    });
+            }
+        }
+
+        /**
+         * Escape HTML special characters
+         */
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+
+</html>

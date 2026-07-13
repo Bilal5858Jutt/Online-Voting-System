@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Management - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #764ba2;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-edit {
+            background: #4CAF50;
+            color: white;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .btn-edit:hover {
+            background: #45a049;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .btn-delete:hover {
+            background: #da190b;
+        }
+
+        .table-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            grid-column: 1 / -1;
+        }
+
+        .table-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        thead {
+            background: #f5f5f5;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            color: #333;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            color: #555;
+        }
+
+        tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .alert.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            margin: 10px 0;
+        }
+
+        .form-mode {
+            display: none;
+        }
+
+        .form-mode.active {
+            display: block;
+        }
+
+        .mode-label {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        #electionFilter {
+            max-width: 300px;
+            margin-bottom: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .logout-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .logout-btn:hover {
+            background: #da190b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>Candidate Management System</h1>
+            <div class="nav-links">
+                <a href="admin_dashboard.html">← Back to Dashboard</a>
+                <a href="../api/logout.php" class="logout-btn">Logout</a>
+            </div>
+        </header>
+
+        <!-- Alert Messages -->
+        <div id="alertBox" class="alert"></div>
+
+        <!-- Main Content -->
+        <div class="content">
+            <!-- Form Section -->
+            <div class="form-section">
+                <h2>Add New Candidate</h2>
+
+                <div id="addModeLabel" class="mode-label" style="display:none;">EDIT MODE</div>
+
+                <form id="candidateForm">
+                    <div class="form-group">
+                        <label for="name">Candidate Name *</label>
+                        <input type="text" id="name" name="name" placeholder="Enter candidate name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="party">Political Party *</label>
+                        <input type="text" id="party" name="party" placeholder="Enter party name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="election_id">Select Election *</label>
+                        <select id="election_id" name="election_id" required>
+                            <option value="">-- Choose an election --</option>
+                        </select>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn-primary" id="submitBtn">Add Candidate</button>
+                        <button type="button" class="btn-secondary" id="resetBtn" style="display:none;">Cancel
+                            Edit</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="form-section">
+                <h2>Filter by Election</h2>
+                <div class="form-group">
+                    <select id="electionFilter">
+                        <option value="">-- All Elections --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="table-section">
+            <h2>Candidates List</h2>
+            <div id="loadingIndicator" class="loading" style="display:none;">
+                <div class="spinner"></div>
+                <p>Loading candidates...</p>
+            </div>
+            <div class="table-responsive" id="tableContainer" style="display:none;">
+                <table id="candidatesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Candidate Name</th>
+                            <th>Party</th>
+                            <th>Election</th>
+                            <th>Added On</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="empty-state" style="display:none;">
+                <p>No candidates found. Add a candidate to get started!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '../api/';
+        let currentEditingId = null;
+        let allElections = [];
+        let allCandidates = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            loadElections();
+            loadCandidates();
+
+            // Form submission
+            document.getElementById('candidateForm').addEventListener('submit', handleFormSubmit);
+
+            // Reset button
+            document.getElementById('resetBtn').addEventListener('click', resetForm);
+
+            // Election filter
+            document.getElementById('electionFilter').addEventListener('change', handleElectionFilter);
+        });
+
+        /**
+         * Load elections for dropdown
+         */
+        function loadElections() {
+            fetch(API_BASE + 'get_elections.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.data) {
+                        allElections = data.data;
+                        populateElectionDropdowns();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading elections:', error);
+                    showAlert('Error loading elections', 'error');
+                });
+        }
+
+        /**
+         * Populate election dropdowns
+         */
+        function populateElectionDropdowns() {
+            const mainSelect = document.getElementById('election_id');
+            const filterSelect = document.getElementById('electionFilter');
+
+            mainSelect.innerHTML = '<option value="">-- Choose an election --</option>';
+            filterSelect.innerHTML = '<option value="">-- All Elections --</option>';
+
+            allElections.forEach(election => {
+                const option1 = document.createElement('option');
+                option1.value = election.id;
+                option1.textContent = election.title;
+                mainSelect.appendChild(option1);
+
+                const option2 = document.createElement('option');
+                option2.value = election.id;
+                option2.textContent = election.title;
+                filterSelect.appendChild(option2);
+            });
+        }
+
+        /**
+         * Load candidates from API
+         */
+        function loadCandidates(electionId = null) {
+            showLoadingIndicator(true);
+
+            let url = API_BASE + 'get_candidates.php';
+            if (electionId) {
+                url += '?election_id=' + electionId;
+            }
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allCandidates = data.data;
+                        renderCandidatesTable(allCandidates);
+                    } else {
+                        showAlert('Error loading candidates: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Error loading candidates', 'error');
+                })
+                .finally(() => {
+                    showLoadingIndicator(false);
+                });
+        }
+
+        /**
+         * Render candidates table
+         */
+        function renderCandidatesTable(candidates) {
+            const tableBody = document.getElementById('tableBody');
+            const tableContainer = document.getElementById('tableContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            tableBody.innerHTML = '';
+
+            if (candidates.length === 0) {
+                tableContainer.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            tableContainer.style.display = 'block';
+            emptyState.style.display = 'none';
+
+            candidates.forEach(candidate => {
+                const row = document.createElement('tr');
+                const createdDate = new Date(candidate.created_at).toLocaleDateString();
+
+                row.innerHTML = `
+                    <td>${candidate.id}</td>
+                    <td><strong>${escapeHtml(candidate.name)}</strong></td>
+                    <td>${escapeHtml(candidate.party)}</td>
+                    <td>${escapeHtml(candidate.election_title)}</td>
+                    <td>${createdDate}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-edit" onclick="editCandidate(${candidate.id})">Edit</button>
+                            <button class="btn-delete" onclick="deleteCandidate(${candidate.id})">Delete</button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        /**
+         * Edit candidate
+         */
+        function editCandidate(candidateId) {
+            const candidate = allCandidates.find(c => c.id == candidateId);
+            if (!candidate) {
+                showAlert('Candidate not found', 'error');
+                return;
+            }
+
+            currentEditingId = candidateId;
+            document.getElementById('name').value = candidate.name;
+            document.getElementById('party').value = candidate.party;
+            document.getElementById('election_id').value = candidate.election_id;
+
+            document.getElementById('addModeLabel').style.display = 'inline-block';
+            document.getElementById('submitBtn').textContent = 'Update Candidate';
+            document.getElementById('resetBtn').style.display = 'flex';
+
+            // Scroll to form
+            document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        /**
+         * Delete candidate
+         */
+        function deleteCandidate(candidateId) {
+            if (!confirm('Are you sure you want to delete this candidate?')) {
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('id', candidateId);
+
+            fetch(API_BASE + 'delete_candidate.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert('Candidate deleted successfully', 'success');
+                        loadCandidates();
+                    } else {
+                        showAlert('Error: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Error deleting candidate', 'error');
+                });
+        }
+
+        /**
+         * Handle form submission
+         */
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const party = document.getElementById('party').value.trim();
+            const electionId = document.getElementById('election_id').value;
+
+            if (!name || !party || !electionId) {
+                showAlert('All fields are required', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('party', party);
+            formData.append('election_id', electionId);
+
+            const endpoint = currentEditingId ? 'update_candidate.php' : 'add_candidate.php';
+            if (currentEditingId) {
+                formData.append('id', currentEditingId);
+            }
+
+            fetch(API_BASE + endpoint, {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const message = currentEditingId ? 'Candidate updated successfully' : 'Candidate added successfully';
+                        showAlert(message, 'success');
+                        resetForm();
+                        loadCandidates();
+                    } else {
+                        showAlert('Error: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Error saving candidate', 'error');
+                });
+        }
+
+        /**
+         * Reset form
+         */
+        function resetForm() {
+            document.getElementById('candidateForm').reset();
+            currentEditingId = null;
+            document.getElementById('addModeLabel').style.display = 'none';
+            document.getElementById('submitBtn').textContent = 'Add Candidate';
+            document.getElementById('resetBtn').style.display = 'none';
+        }
+
+        /**
+         * Handle election filter
+         */
+        function handleElectionFilter() {
+            const selectedElection = document.getElementById('electionFilter').value;
+            if (selectedElection) {
+                loadCandidates(selectedElection);
+            } else {
+                loadCandidates();
+            }
+        }
+
+        /**
+         * Show/hide loading indicator
+         */
+        function showLoadingIndicator(show) {
+            const loader = document.getElementById('loadingIndicator');
+            const container = document.getElementById('tableContainer');
+
+            if (show) {
+                loader.style.display = 'block';
+                container.style.display = 'none';
+            } else {
+                loader.style.display = 'none';
+            }
+        }
+
+        /**
+         * Show alert message
+         */
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = 'alert ' + type;
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                alertBox.className = 'alert';
+            }, 5000);
+        }
+
+        /**
+         * Escape HTML special characters
+         */
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+
+</html>

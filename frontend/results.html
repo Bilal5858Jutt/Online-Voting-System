@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Results & Analytics - Voting System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        .navbar {
+            background-color: #27ae60;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .navbar-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .navbar a:hover {
+            background-color: #229954;
+        }
+
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #27ae60;
+        }
+
+        .page-title h2 {
+            color: #27ae60;
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .page-title p {
+            color: #7f8c8d;
+            margin: 5px 0 0 0;
+            font-size: 14px;
+        }
+
+        /* Election Selection Section */
+        .selection-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .selection-section h3 {
+            color: #27ae60;
+            margin: 0 0 15px 0;
+            font-size: 18px;
+        }
+
+        .selection-row {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .form-group select:focus {
+            outline: none;
+            border-color: #27ae60;
+            box-shadow: 0 0 5px rgba(39, 174, 96, 0.2);
+        }
+
+        .btn-primary {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary:hover {
+            background-color: #229954;
+        }
+
+        .btn-primary:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        /* Results Container */
+        .results-container {
+            display: none;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        /* Winner Section */
+        .winner-section {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+
+        .winner-section h3 {
+            font-size: 20px;
+            margin: 0 0 15px 0;
+            opacity: 0.9;
+        }
+
+        .winner-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .winner-badge {
+            background: white;
+            color: #27ae60;
+            padding: 20px 30px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .winner-badge .badge-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            opacity: 0.8;
+            margin-bottom: 8px;
+        }
+
+        .winner-badge .candidate-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #27ae60;
+            margin-bottom: 5px;
+        }
+
+        .winner-badge .candidate-party {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .winner-badge .vote-count {
+            font-size: 32px;
+            font-weight: 700;
+            color: #27ae60;
+            line-height: 1;
+        }
+
+        .winner-badge .vote-label {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .no-winner {
+            text-align: center;
+            padding: 20px;
+            color: #ecf0f1;
+            font-size: 16px;
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 1024px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-container h4 {
+            color: #27ae60;
+            margin: 0 0 20px 0;
+            font-size: 16px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+        }
+
+        /* Results Table Section */
+        .results-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .results-section h3 {
+            color: #27ae60;
+            margin: 0 0 20px 0;
+            font-size: 18px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .results-table thead {
+            background-color: #ecf0f1;
+        }
+
+        .results-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+            border-bottom: 2px solid #bdc3c7;
+        }
+
+        .results-table td {
+            padding: 15px;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 14px;
+        }
+
+        .results-table tbody tr {
+            transition: background-color 0.3s;
+        }
+
+        .results-table tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .results-table tbody tr.winner-row {
+            background-color: #f0fdf4;
+        }
+
+        .results-table tbody tr.winner-row td {
+            font-weight: 600;
+            color: #27ae60;
+        }
+
+        .winner-badge-inline {
+            display: inline-block;
+            background: #27ae60;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-left: 8px;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #27ae60;
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        /* Statistics Section */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-top: 4px solid #27ae60;
+        }
+
+        .stat-card .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #27ae60;
+            margin: 10px 0;
+        }
+
+        .stat-card .stat-label {
+            font-size: 13px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Loading and Error States */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .spinner {
+            border: 4px solid #ecf0f1;
+            border-top: 4px solid #27ae60;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error {
+            background-color: #fadbd8;
+            color: #c0392b;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c0392b;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .navbar-right {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .container {
+                padding: 0 15px;
+            }
+
+            .page-title h2 {
+                font-size: 24px;
+            }
+
+            .selection-row {
+                flex-direction: column;
+            }
+
+            .form-group {
+                min-width: 100%;
+            }
+
+            .winner-info {
+                flex-direction: column;
+            }
+
+            .results-table {
+                font-size: 12px;
+            }
+
+            .results-table th,
+            .results-table td {
+                padding: 10px;
+            }
+
+            .winner-badge-inline {
+                display: block;
+                margin: 8px 0 0 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <h1> Voting System</h1>
+        <div class="navbar-right">
+            <div id="userInfoNav" style="color: white; font-size: 14px; margin-right: 10px;">
+                <!-- User info and role will be inserted here -->
+            </div>
+            <a id="dashboardLink" href="voter_dashboard.html" style="text-decoration: none;">Dashboard</a>
+            <a href="elections.html">Elections</a>
+            <a href="results.html" style="background-color: #1e8449; text-decoration: none;">Results</a>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Page Title -->
+        <div class="page-title">
+            <h2> Election Results & Analytics</h2>
+            <p id="pageSubtitle">View detailed voting results, statistics, and analysis for elections</p>
+        </div>
+
+        <!-- Election Selection -->
+        <div class="selection-section">
+            <h3>Select Election</h3>
+            <div class="selection-row">
+                <div class="form-group">
+                    <label for="electionSelect">Choose an election:</label>
+                    <select id="electionSelect" onchange="loadResults()">
+                        <option value="">-- Select an election --</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="loadResults()">Load Results</button>
+            </div>
+        </div>
+
+        <!-- Results Container (Hidden by default) -->
+        <div id="resultsContainer" class="results-container">
+            <!-- Error Message -->
+            <div id="errorMessage" style="display: none;" class="error"></div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-label">Total Votes</div>
+                    <div class="stat-value" id="totalVotesCard">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Candidates</div>
+                    <div class="stat-value" id="totalCandidatesCard">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Election Status</div>
+                    <div class="stat-value" id="electionStatusCard">-</div>
+                </div>
+            </div>
+
+            <!-- Winner Section -->
+            <div id="winnerSection" class="winner-section">
+                <!-- Winner content will be inserted here -->
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h4>Votes by Candidate (Bar Chart)</h4>
+                    <div class="chart-wrapper">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h4>Vote Distribution (Pie Chart)</h4>
+                    <div class="chart-wrapper">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Table -->
+            <div class="results-section">
+                <h3>Detailed Results</h3>
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Candidate Name</th>
+                            <th>Party</th>
+                            <th>Total Votes</th>
+                            <th>Vote Percentage</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody">
+                        <!-- Results will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserRole = 'voter';
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function () {
+            // Detect user role and set up navigation
+            setupNavigation();
+            loadElections();
+        });
+
+        /**
+         * Setup navigation based on user role
+         */
+        function setupNavigation() {
+            // Check user role from localStorage (set by login page)
+            const userRole = localStorage.getItem('userRole') || 'voter';
+            currentUserRole = userRole;
+
+            // Update user info in navbar
+            const userEmail = localStorage.getItem('userEmail') || 'User';
+            const roleLabel = userRole === 'admin' ? '(Admin)' : '(Voter)';
+            document.getElementById('userInfoNav').innerHTML = `
+                <span>${escapeHtml(userEmail.split('@')[0])} ${roleLabel}</span>
+            `;
+
+            // Update dashboard link based on role
+            const dashboardLink = document.getElementById('dashboardLink');
+            if (userRole === 'admin') {
+                dashboardLink.href = 'admin_dashboard.html';
+                dashboardLink.textContent = 'Admin Dashboard';
+            } else {
+                dashboardLink.href = 'voter_dashboard.html';
+                dashboardLink.textContent = 'Dashboard';
+            }
+
+            // Update page subtitle based on role
+            const subtitle = userRole === 'admin'
+                ? 'View detailed voting results and statistics for all elections'
+                : 'View results for completed elections';
+            document.getElementById('pageSubtitle').textContent = subtitle;
+        }
+
+        /**
+         * Load all elections into the dropdown
+         */
+        async function loadElections() {
+            try {
+                console.log('Loading elections for role:', currentUserRole);
+                const response = await fetch('../api/get_elections.php', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                console.log('Response status:', response.status);
+
+                // Handle unauthorized response
+                if (response.status === 401) {
+                    console.warn('Session expired, redirecting to login');
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const text = await response.text();
+                console.log('Response text:', text);
+
+                const data = JSON.parse(text);
+                console.log('Parsed data:', data);
+
+                if (data.success && data.data && data.data.length > 0) {
+                    console.log('Elections found:', data.data.length);
+                    const roleMessage = data.user_role === 'admin'
+                        ? 'Showing all elections'
+                        : 'Showing completed elections only';
+                    console.log(roleMessage);
+                    populateElectionDropdown(data.data);
+                } else if (data.success && (!data.data || data.data.length === 0)) {
+                    console.warn('No elections found in database');
+                    const noElectionMsg = currentUserRole === 'admin'
+                        ? 'No elections available. Please create an election first.'
+                        : 'No completed elections available to view results.';
+                    showError(noElectionMsg);
+                } else {
+                    showError('Failed to load elections: ' + (data.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error loading elections:', error);
+                showError('Error loading elections. Please check console for details.');
+            }
+        }
+
+        /**
+         * Populate the election dropdown
+         */
+        function populateElectionDropdown(elections) {
+            const select = document.getElementById('electionSelect');
+
+            elections.forEach(election => {
+                const option = document.createElement('option');
+                option.value = election.id;
+                option.textContent = `${election.title} (${election.status.toUpperCase()})`;
+                select.appendChild(option);
+            });
+        }
+
+        /**
+         * Load results for selected election
+         */
+        async function loadResults() {
+            const electionId = document.getElementById('electionSelect').value;
+
+            if (!electionId) {
+                showError('Please select an election');
+                document.getElementById('resultsContainer').classList.remove('show');
+                return;
+            }
+
+            try {
+                // Show loading state
+                document.getElementById('resultsContainer').classList.add('show');
+                document.getElementById('errorMessage').style.display = 'none';
+
+                const formData = new FormData();
+                formData.append('election_id', electionId);
+
+                const response = await fetch('../api/get_results.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    showError('Failed to load results: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error loading results:', error);
+                showError('Error loading results. Please try again.');
+            }
+        }
+
+        /**
+         * Display all results
+         */
+        function displayResults(data) {
+            const { election, candidates, total_votes, winner } = data;
+
+            // Update statistics
+            updateStatistics(election, candidates, total_votes);
+
+            // Display winner
+            displayWinner(winner, total_votes);
+
+            // Populate results table
+            populateResultsTable(candidates, total_votes);
+
+            // Render charts
+            renderBarChart(candidates);
+            renderPieChart(candidates);
+
+            // Show results container
+            document.getElementById('resultsContainer').classList.add('show');
+        }
+
+        /**
+         * Update statistics cards
+         */
+        function updateStatistics(election, candidates, totalVotes) {
+            document.getElementById('totalVotesCard').textContent = totalVotes;
+            document.getElementById('totalCandidatesCard').textContent = candidates.length;
+
+            const statusBadge = election.status.charAt(0).toUpperCase() + election.status.slice(1);
+            document.getElementById('electionStatusCard').textContent = statusBadge;
+        }
+
+        /**
+         * Display winner section
+         */
+        function displayWinner(winner, totalVotes) {
+            const winnerSection = document.getElementById('winnerSection');
+
+            if (!winner || totalVotes === 0) {
+                winnerSection.innerHTML = '<div class="no-winner">No votes recorded yet</div>';
+                return;
+            }
+
+            const votePercentage = totalVotes > 0 ? ((winner.votes / totalVotes) * 100).toFixed(2) : 0;
+
+            winnerSection.innerHTML = `
+                <h3> Election Winner</h3>
+                <div class="winner-info">
+                    <div class="winner-badge">
+                        <div class="badge-label"> Winner</div>
+                        <div class="candidate-name">${escapeHtml(winner.name)}</div>
+                        <div class="candidate-party">${escapeHtml(winner.party)}</div>
+                        <div class="vote-count">${winner.votes}</div>
+                        <div class="vote-label">votes (${votePercentage}%)</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Populate results table
+         */
+        function populateResultsTable(candidates, totalVotes) {
+            const tbody = document.getElementById('resultsTableBody');
+            tbody.innerHTML = '';
+
+            candidates.forEach((candidate, index) => {
+                const rank = index + 1;
+                const votePercentage = totalVotes > 0 ? ((candidate.total_votes / totalVotes) * 100).toFixed(2) : 0;
+                const isWinner = candidate.is_winner;
+
+                const row = document.createElement('tr');
+                if (isWinner) {
+                    row.classList.add('winner-row');
+                }
+
+                row.innerHTML = `
+                    <td>
+                        <div class="rank-badge">${rank}</div>
+                    </td>
+                    <td>${escapeHtml(candidate.candidate_name)}</td>
+                    <td>${escapeHtml(candidate.party)}</td>
+                    <td>${candidate.total_votes}</td>
+                    <td>${votePercentage}%</td>
+                    <td>
+                        ${isWinner ? '<span class="winner-badge-inline"> Winner</span>' : ''}
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        /**
+         * Render bar chart using Chart.js
+         */
+        function renderBarChart(candidates) {
+            const ctx = document.getElementById('barChart').getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (window.barChartInstance) {
+                window.barChartInstance.destroy();
+            }
+
+            const candidateNames = candidates.map(c => c.candidate_name);
+            const votes = candidates.map(c => c.total_votes);
+            const colors = candidates.map((c, index) => {
+                if (c.is_winner) {
+                    return '#27ae60'; // Green for winner
+                }
+                const hue = (index * 360 / candidates.length);
+                return `hsl(${hue}, 70%, 50%)`;
+            });
+
+            window.barChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: candidateNames,
+                    datasets: [{
+                        label: 'Votes',
+                        data: votes,
+                        backgroundColor: colors,
+                        borderColor: colors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                usePointStyle: true,
+                                padding: 15
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Render pie chart using Chart.js
+         */
+        function renderPieChart(candidates) {
+            const ctx = document.getElementById('pieChart').getContext('2d');
+
+            // Destroy existing chart if it exists
+            if (window.pieChartInstance) {
+                window.pieChartInstance.destroy();
+            }
+
+            const candidateNames = candidates.map(c => c.candidate_name);
+            const votes = candidates.map(c => c.total_votes);
+            const colors = candidates.map((c, index) => {
+                if (c.is_winner) {
+                    return '#27ae60'; // Green for winner
+                }
+                const hue = (index * 360 / candidates.length);
+                return `hsl(${hue}, 70%, 50%)`;
+            });
+
+            window.pieChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: candidateNames,
+                    datasets: [{
+                        data: votes,
+                        backgroundColor: colors,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 15,
+                                usePointStyle: true
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        /**
+         * Show error message
+         */
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        /**
+         * Escape HTML to prevent XSS
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Logout function
+         */
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear localStorage
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('userEmail');
+
+                fetch('../api/logout.php', {
+                    method: 'POST'
+                }).then(() => {
+                    window.location.href = 'index.html';
+                });
+            }
+        }
+    </script>
+</body>
+
+</html>

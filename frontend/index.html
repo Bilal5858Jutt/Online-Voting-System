@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+    <div class="container">
+        <h2>Login</h2>
+        <div id="message" style="margin: 10px 0; padding: 10px; text-align: center;"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <input type="email" id="email" placeholder="abc@gmail.com" required>
+
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" placeholder=" Password" required>
+                <span class="password-toggle" onclick="togglePassword()"></span>
+
+            </div>
+            <button type="button" class="login-btn" id="loginBtn" onclick="Login(event)">Login</button>
+        </form>
+        <p class="signup-link">Don't have an account? <a href="SignUp.html">Sign Up Here</a></p>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function validateEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function Login(event) {
+            event.preventDefault();
+
+            let emailInput = document.getElementById('email');
+            let passwordInput = document.getElementById('password');
+            let messageDiv = document.getElementById('message');
+            let loginBtn = document.getElementById('loginBtn');
+
+            // Validation
+            if (!validateEmail(emailInput.value)) {
+                messageDiv.innerText = "Invalid email format";
+                messageDiv.style.color = "red";
+                return;
+            }
+
+            if (!passwordInput.value) {
+                messageDiv.innerText = "Password is required";
+                messageDiv.style.color = "red";
+                return;
+            }
+
+            // Disable button during request
+            loginBtn.disabled = true;
+            loginBtn.innerText = "Logging in...";
+
+            let dataToSend = new FormData();
+            dataToSend.append('email', emailInput.value);
+            dataToSend.append('password', passwordInput.value);
+
+            fetch('../API/login.php', {
+                method: 'POST',
+                body: dataToSend
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Store user info in localStorage for use in dashboards and results
+                        localStorage.setItem('userRole', data.role);
+                        localStorage.setItem('userEmail', emailInput.value);
+
+                        messageDiv.innerText = "Login successful!";
+                        messageDiv.style.color = "green";
+                        setTimeout(() => {
+                            // Redirect based on role
+                            if (data.role === 'admin') {
+                                window.location.href = 'admin_dashboard.html';
+                            } else {
+                                window.location.href = 'voter_dashboard.html';
+                            }
+                        }, 1500);
+                    } else {
+                        messageDiv.innerText = data.message || "Login failed";
+                        messageDiv.style.color = "red";
+                        loginBtn.disabled = false;
+                        loginBtn.innerText = "Login";
+                    }
+                })
+                .catch(error => {
+                    messageDiv.innerText = "Error: " + error.message;
+                    messageDiv.style.color = "red";
+                    loginBtn.disabled = false;
+                    loginBtn.innerText = "Login";
+                });
+        }
+    </script>
+</body>
+
+</html>

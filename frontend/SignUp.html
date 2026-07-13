@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Sign Up</title>
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+    <div class="container">
+        <h2>Sign Up</h2>
+        <div id="message" style="margin: 10px 0; padding: 10px; text-align: center;"></div>
+        <form id="signupForm">
+            <div class="form-group">
+                <input type="text" id="fullname" placeholder="Full Name" required>
+            </div>
+            <div class="form-group">
+                <input type="email" id="email" placeholder="Email" required>
+
+            </div>
+            <div class="form-group">
+                <input type="password" id="password" placeholder=" Password" required oninput="checkPasswordStrength()">
+            </div>
+            <button type="button" class="register-btn" onclick="Signup(event);">Create Account</button>
+        </form>
+        <p class="login-link">Already have an account? <a href="index.html">Login Here</a></p>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function validateEmail(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function Signup(event) {
+            event.preventDefault();
+
+            let nameInput = document.getElementById('fullname');
+            let emailInput = document.getElementById('email');
+            let passwordInput = document.getElementById('password');
+            let messageDiv = document.getElementById('message');
+
+            // Validation
+            if (!nameInput.value.trim()) {
+                messageDiv.innerText = "Name is required";
+                messageDiv.style.color = "red";
+                return;
+            }
+
+            if (!validateEmail(emailInput.value)) {
+                messageDiv.innerText = "Invalid email format";
+                messageDiv.style.color = "red";
+                return;
+            }
+
+            if (passwordInput.value.length < 6) {
+                messageDiv.innerText = "Password must be at least 6 characters";
+                messageDiv.style.color = "red";
+                return;
+            }
+
+            let dataToSend = new FormData();
+            dataToSend.append('name', nameInput.value);
+            dataToSend.append('email', emailInput.value);
+            dataToSend.append('password', passwordInput.value);
+
+            fetch('../API/add_user.php', {
+                method: 'POST',
+                body: dataToSend
+            })
+                .then(response => response.text())
+                .then(data => {
+                    if (data === "success") {
+                        messageDiv.innerText = "Account created successfully!";
+                        messageDiv.style.color = "green";
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 2000);
+                    } else if (data === "email_exists") {
+                        messageDiv.innerText = "Email already exists!";
+                        messageDiv.style.color = "red";
+                    } else {
+                        messageDiv.innerText = "Error: " + data;
+                        messageDiv.style.color = "red";
+                    }
+                })
+                .catch(error => {
+                    messageDiv.innerText = "Error: " + error;
+                    messageDiv.style.color = "red";
+                });
+
+        }
+    </script>
+</body>
+
+</html>
